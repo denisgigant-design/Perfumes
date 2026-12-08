@@ -548,3 +548,10 @@ html:not(.glb-live) .stage[data-state="gallery"] .gallery-bay[data-go]{
  .nav #homeBtn{font:400 clamp(37.5px,3.975vw,66px)/1 Italiana,Georgia,serif;letter-spacing:.045em;transform:rotate(-4deg);transform-origin:left center}
  .nav #homeBtn i{font:italic 1em Italiana,Georgia,serif;letter-spacing:-.025em}
 }
+
+/* Floating lighting desk: preserve an unobscured view of the flacon. */
+#lightDesk{background:rgba(17,16,19,var(--desk-alpha,.28));backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 6px 22px #0003;border-color:#ffffff38;text-shadow:0 1px 5px #000,0 1px 2px #000;scrollbar-width:thin}
+#lightDesk .desk-head{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#lightDesk .desk-head:active{cursor:grabbing}
+#lightDesk input{touch-action:pan-y}
+@media(max-width:679px){#lightDesk{width:min(265px,calc(100vw - 24px));max-height:42dvh;padding:10px 13px}#lightDesk summary{padding:9px 0}#lightTitle{font-size:21px}}
