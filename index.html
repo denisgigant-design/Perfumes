@@ -106,7 +106,7 @@
   }
 }
 </style>
-<link rel="stylesheet" href="campaign.css?v=spirits-preset-2">
+<link rel="stylesheet" href="campaign.css?v=mobile-light-3">
 </head>
 <body>
 <div class="intro-loader" id="loader" aria-hidden="true"><div class="loader-mark">UNVEILED FINEST</div><div class="load-rule"></div></div>
@@ -115,7 +115,7 @@
  <div class="nav-right"><button id="bagBtn" aria-label="Open basket"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 12 5-8m7 8-5-8M3 12h22l-2 3H5zm2.6 3 2 8h12.8l2-8M11 17l.6 3m5.4-3-.6 3"/></svg></button></div>
 </header>
 <aside id="lightDesk" aria-labelledby="lightTitle" hidden>
- <div class="desk-head"><h2 id="lightTitle">Lighting</h2><button type="button" id="deskClose" aria-label="Close lighting settings">×</button></div>
+ <div class="desk-head"><h2 id="lightTitle" title="Drag to move lighting controls">Lighting · ⠿</h2><button type="button" id="deskClose" aria-label="Close lighting settings">×</button></div>
  <p class="desk-status">Live lighting requires the 3D view.</p>
  <details name="light-section"><summary>Spotlight angle</summary>
   <label for="light-aim">Tilt toward back wall<output for="light-aim">-5°</output></label>
@@ -135,7 +135,12 @@
   <label for="light-distance">Distance from wall<output for="light-distance">65%</output></label>
   <input id="light-distance" data-light="distance" data-unit="%" type="range" min="65" max="160" value="65">
  </details>
- <button id="deskSave" type="button">Save preset</button>
+ <details><summary>Reflections and panel</summary>
+<label for="light-bounce">Colour bounce<output for="light-bounce">100%</output></label><input id="light-bounce" data-light="bounce" data-unit="%" type="range" min="0" max="180" value="100">
+<label for="light-reflection">Glass reflections<output for="light-reflection">100%</output></label><input id="light-reflection" data-light="reflection" data-unit="%" type="range" min="20" max="180" value="100">
+<label for="light-opacity">Panel opacity<output for="light-opacity">28%</output></label><input id="light-opacity" data-light="opacity" data-unit="%" type="range" min="8" max="85" value="28">
+</details>
+<button id="deskSave" type="button">Save preset</button>
  <button id="deskReset" type="button">Restore preset</button>
  <output id="presetStatus" aria-live="polite"></output>
 </aside>
@@ -287,6 +292,13 @@ let ticking=false;window.addEventListener('scroll',()=>{if(ticking)return;tickin
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b.classList.contains('gallery-bay'))));$('#returnBtn').onclick=()=>go('gallery');$('#addBtn').onclick=()=>{bag[selected]++;saveBag();renderBag();$('#bagShade').classList.add('show')};$('#bagBtn').onclick=()=>{$('#bagShade').classList.add('show');renderBag()};$('#closeBag').onclick=()=>$('#bagShade').classList.remove('show');$('#bagShade').onclick=e=>{if(e.target===$('#bagShade'))$('#bagShade').classList.remove('show')};
 const desk=$('#lightDesk');
 const wordmark=$('#homeBtn');
+const deskHandle=desk.querySelector('.desk-head');
+let deskDrag=null;
+function positionDesk(x,y){const r=desk.getBoundingClientRect();desk.style.left=Math.max(0,Math.min(innerWidth-r.width,x))+'px';desk.style.top=Math.max(0,Math.min(innerHeight-r.height,y))+'px';desk.style.bottom='auto';}
+deskHandle.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.button!==0)return;const r=desk.getBoundingClientRect();deskDrag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};deskHandle.setPointerCapture(e.pointerId);e.preventDefault();});
+deskHandle.addEventListener('pointermove',e=>{if(deskDrag?.id===e.pointerId)positionDesk(e.clientX-deskDrag.x,e.clientY-deskDrag.y);});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])deskHandle.addEventListener(type,()=>{deskDrag=null;});
+window.addEventListener('resize',()=>{if(!desk.hidden&&desk.style.top){const r=desk.getBoundingClientRect();positionDesk(r.left,r.top);}});
 const sliders=[...desk.querySelectorAll('input[type=range]')];
 const settingsKey='unveiled-finest-lighting-v1';
 let savedSettings={};
@@ -305,6 +317,7 @@ function syncLighting(){
   input.previousElementSibling.querySelector('output').value=input.value+input.dataset.unit;
   input.setAttribute('aria-valuetext',input.value+input.dataset.unit);
  }
+ desk.style.setProperty('--desk-alpha',values.opacity/100);
  window.Perfume3D?.setLighting(values);
  return values;
 }
@@ -332,7 +345,7 @@ wordmark.onclick=()=>{
  clearTimeout(tapTimer);
  if(!desk.hidden){taps=0;closeDesk();return}
  if(++taps===3){
-  taps=0;desk.hidden=false;$('#deskClose').focus({preventScroll:true});return;
+  taps=0;desk.hidden=false; if(desk.style.top){const r=desk.getBoundingClientRect();positionDesk(r.left,r.top);} $('#deskClose').focus({preventScroll:true});return;
  }
  tapTimer=setTimeout(()=>{taps=0;go('gallery')},450);
 };
@@ -359,6 +372,6 @@ setTimeout(()=>$('#loader').classList.add('out'),8000);
 })();
 </script>
 
-<script type="module" src="showroom-webgl.js?v=light-desk-1"></script>
+<script type="module" src="showroom-webgl.js?v=mobile-light-3"></script>
 </body>
 </html>
